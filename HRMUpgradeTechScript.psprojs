@@ -13,7 +13,7 @@
     <File>filebackup.psf</File>
     <File>Startup.pss</File>
     <File>SQLTools.psf</File>
-    <File>About.psf</File>
+    <File>AboutWpf.ps1</File>
     <File>StopAndStart.psf</File>
   </OpenFiles>
 </ProjectState>

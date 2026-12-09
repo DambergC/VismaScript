@@ -1412,7 +1412,7 @@ $buttonCloseAndEncrypt_Click = {
 
 $AboutButton_Click = {
 	#TODO: Place custom script here
-	Show-About_psf
+	Show-About_psf -OwnerHandle $MainForm.Handle
 }
 
 

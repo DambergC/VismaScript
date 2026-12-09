@@ -6,6 +6,9 @@
 Ett skript för att underlätta arbetet med uppgradering av Visma´s produkt Personec P HRM.
 Skriptet har funktioner som underlättar och sparar tid samt gör att uppgraderingsstegen oavsett konsult blir standardiserade.
 
+## About-fönstret i PowerShell Studio
+Projektet använder `AboutWpf.ps1` för About-fönstret. WPF-layouten finns som XAML i skriptet, så den följer med vid export och paketering utan en separat XAML-fil. Den ursprungliga `About.psf` finns kvar som reserv men ingår inte i projektbygget. Övriga formulär använder fortfarande Windows Forms.
+
 ## Nedladdning - Första gången
 Det finns två sätt att plocka ner skriptet beroende på hur kunden tillåter internetåtkomst.
 -	Nedladdning via powershell
