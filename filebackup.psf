@@ -297,13 +297,13 @@ UkYnlS+d9nQLib6p4Yt24C4XzOI8ls7jUeIhGRvMQ3rGFF8ivP++kMZgnUMJzjj+wveFpJuppzUp
 r3d17TeQy+e39xbqeZfPFv8P37P+fj/9i9tf3D6MD9WLP8/PVH/Lz+/z9hXSB8jpw+bPnj53NXdp
 2jf3xbtc+vdTkx5+3ty/fZr/qdHQ11xfcTzTN9nj7jq1feoqmkuveB6v0shnz9MtmvtetEaIjtLp
 sqMt3q/vH3bxKyTTzjZvX4tUlVYDz6E76n1B50uXel5Nc/shdS0tvsspzoG6wxW1rNzQDxam8/Ji
-pPSFy38pCIVr3o3YgWWd34e8CvP5K5GPqMjOXDuByRXucmXhAyjfy9yHuFdYnl6GFAXhLlf4yJAL
+pPSFy38pCKVr3o3YgWWd34e8CvP5K5GPqMjOXDuByRXucmXhAyjfy9yHuFdYnl6GFAXhLlf4yJAL
 KdP0lr2g0c09X75mOmY4hfrmHqniB97HHMMpYZfTd+mtVi3wfcf+4++19CTMdW+2PksjV7g6je/D
 /lwWi5Wfy2Lpyize3P9L2+7+/VPLGnl0bHqBZiVvzphZ3bEc9+ZedQN6yf51tdcxRZuPaPyTXH9X
 8f/bDKpbjkd/jjxVe75iQNUcdLC9yw3M5eqjnl54w6kFHvXGmmUuUvI1Ncu7iPU7S9HULGc5oB5u
 FWVcs+fUusLsheVFDpsMx10jIq95noBzNcWFEurUx5fDP2L4xze8PyT4tetBbted7Q43r1uU2Q8o
 xnNNe/l9ev+x8kgW/Xsq4yTS2EL+eHE8R/pVXc0zWSVX8+053tVsS/6PQOEa5X6hG3c13b6/njdZ
-ezU4/+rd/wfQYv9mCCIAAA==</Form>
+ezU4/+rd/wc6U15uCCIAAA==</Form>
   <Code><![CDATA[
 
 $formFileBackup_Load = {
@@ -352,7 +352,7 @@ $buttonFileBackup_Click = {
 	$BackupFolder = $global:SelectedBackupfolder
 	$InstallDrive = $global:InstallDrive
 	
-	Copy-WithProgress -Source "$InstallDrive\Visma\programs" -Destination "$InstallDrive\Visma\Install\Backup\$BackupFolder\Programs" -Verbose
+	Copy-WithProgress -Source "$InstallDrive\Visma\programs" -Destination "$InstallDrive\Visma\Install\Backup\$BackupFolder\Programs" -XF '*.log', '*.svclog' -XD "$global:InstallDrive\Visma\Programs\Support" -Verbose
 	$richtextbox1.AppendText("`n")
 	$richtextbox1.AppendText("Ending backup of programs...         ")
 	$richtextbox1.ScrollToCaret()
@@ -370,7 +370,7 @@ $buttonFileBackup_Click = {
 	$richtextbox1.AppendText("`n")
 	$richtextbox1.ScrollToCaret()
 	
-	Copy-WithProgress -Source "$InstallDrive\Visma\wwwroot" -Destination "$InstallDrive\Visma\Install\Backup\$BackupFolder\wwwroot" -Verbose
+	Copy-WithProgress -Source "$InstallDrive\Visma\wwwroot" -Destination "$InstallDrive\Visma\Install\Backup\$BackupFolder\wwwroot" -XF '*.log', '*.svclog' -Verbose
 	$richtextbox1.AppendText("`n")
 	$richtextbox1.AppendText("Ending backup of wwwroot...         ")
 	$richtextbox1.AppendText("`n")
@@ -380,7 +380,7 @@ $buttonFileBackup_Click = {
 	$richtextbox1.AppendText("`n")
 	$richtextbox1.ScrollToCaret()
 	
-	Copy-WithProgress -Source "$InstallDrive\Visma\Install\FDN\PIN\Client\Base\SW" -Destination "$InstallDrive\Visma\Install\Backup\$BackupFolder\PINBackup" -Verbose
+	Copy-WithProgress -Source "$InstallDrive\Visma\Install\FDN\PIN\Client\Base\SW" -Destination "$InstallDrive\Visma\Install\Backup\$BackupFolder\PINBackup" -XF '*.log', '*.svclog' -Verbose
 	$richtextbox1.AppendText("`n")
 	$richtextbox1.AppendText("Ending backup of PIN...         ")
 	$richtextbox1.AppendText("`n")

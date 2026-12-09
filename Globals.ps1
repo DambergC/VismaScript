@@ -357,7 +357,7 @@ function update-config
 		Update-ListBox -ListBox $BackupFolderListbox -Items $Backupfolder -Append
 	}
 }
-function Copy-WithProgress
+function Copy-WithProgressOLD
 {
 	[CmdletBinding()]
 	param (
@@ -399,6 +399,87 @@ function Copy-WithProgress
 	
 	$RobocopyLogPath = "$global:InstallDrive\Visma\install\Backup\$global:SelectedBackupfolder\RoboCopy.log"
 	# /IPG removed here
+	$ArgumentList = '"{0}" "{1}" /LOG+:"{2}" {3}' -f $Source, $Destination, $RobocopyLogPath, $CommonRobocopyParams
+	
+	$Robocopy = Start-Process -FilePath robocopy.exe -ArgumentList $ArgumentList -Verbose -PassThru -NoNewWindow
+	Start-Sleep -Milliseconds 100
+	
+	while (!$Robocopy.HasExited)
+	{
+		Start-Sleep -Milliseconds $ReportGap
+		$BytesCopied = 0
+		$LogContent = Get-Content -Path $RobocopyLogPath
+		[Regex]::Matches($LogContent -join "`n", $RegexBytes) | ForEach-Object { $BytesCopied += $_.Value }
+		$CopiedFileCount = $LogContent.Count - 1
+		
+		$Percentage = 0
+		if ($BytesCopied -gt 0)
+		{
+			$Percentage = (($BytesCopied / $BytesTotal) * 100)
+		}
+		
+		$ProgressBarBackup.Value = [math]::Min($Percentage, 100)
+		$ProgressBarBackup.Refresh()
+	}
+	
+	[PSCustomObject]@{
+		BytesCopied = $BytesCopied
+		FilesCopied = $CopiedFileCount
+	}
+}
+
+function Copy-WithProgress
+{
+	[CmdletBinding()]
+	param (
+		[Parameter(Mandatory = $true)]
+		[string]$Source,
+		[Parameter(Mandatory = $true)]
+		[string]$Destination,
+		[int]$Gap = 200,
+		[int]$ReportGap = 2000,
+		[string[]]$XF = @('*.log', '*.svclog'),
+		[string[]]$XD = @()
+	)
+	
+	$RegexBytes = '(?<=\s+)\d+(?=\s+)'
+	
+	# Initialize the progress bar
+	$ProgressBarBackup.Maximum = 100
+	$ProgressBarBackup.Step = 1
+	$ProgressBarBackup.Value = 0
+	
+	$CommonRobocopyParams = '/MT:2 /MIR /NP /NDL /NC /BYTES /NJH /NJS'
+	
+	if ($XF.Count -gt 0)
+	{
+		$CommonRobocopyParams += ' /XF ' + (($XF | ForEach-Object { '"{0}"' -f $_ }) -join ' ')
+	}
+	if ($XD.Count -gt 0)
+	{
+		$CommonRobocopyParams += ' /XD ' + (($XD | ForEach-Object { '"{0}"' -f $_ }) -join ' ')
+	}
+	
+	$richtextbox1.AppendText("`nAnalyzing robocopy job ...")
+	
+	$selectedBackupfolder = $BackupFolderListbox.SelectedItem
+	
+	$StagingLogPath = "$global:InstallDrive\Visma\install\Backup\$global:SelectedBackupfolder\RoboCopyStaging.log"
+	$StagingArgumentList = '"{0}" "{1}" /LOG+:"{2}" /L {3}' -f $Source, $Destination, $StagingLogPath, $CommonRobocopyParams
+	
+	Start-Process -Wait -FilePath robocopy.exe -ArgumentList $StagingArgumentList -NoNewWindow
+	
+	$StagingContent = Get-Content -Path $StagingLogPath
+	$TotalFileCount = $StagingContent.Count - 1
+	$richtextbox1.AppendText("`nTotal Files to be copied: {0}" -f $TotalFileCount)
+	Write-Log -Level INFO -Message "Total files to be copied: {0} $TotalFileCount"
+	
+	$BytesTotal = 0
+	[RegEx]::Matches(($StagingContent -join "`n"), $RegexBytes) | ForEach-Object { $BytesTotal += $_.Value }
+	$richtextbox1.AppendText("`nTotal bytes to be copied: {0}" -f $BytesTotal)
+	Write-Log -Level INFO -Message "Total bytes to be copied: {0} $BytesTotal"
+	
+	$RobocopyLogPath = "$global:InstallDrive\Visma\install\Backup\$global:SelectedBackupfolder\RoboCopy.log"
 	$ArgumentList = '"{0}" "{1}" /LOG+:"{2}" {3}' -f $Source, $Destination, $RobocopyLogPath, $CommonRobocopyParams
 	
 	$Robocopy = Start-Process -FilePath robocopy.exe -ArgumentList $ArgumentList -Verbose -PassThru -NoNewWindow
