@@ -1,5 +1,42 @@
 # CygateScript.ps1
 
+## VismaScript WPF - nytt supportfönster
+
+`vismascriptWPF.ps1` är ett fristående, skrivskyddat WPF-fönster med en
+EventLogExpert-inspirerad layout: verktygsrad, navigering, filtrerbar tabell,
+detaljpanel och statusrad. Det befintliga `CygateScript.ps1` ändras inte.
+
+Starta på Windows med Windows PowerShell 5.1 (64-bit) och .NET Framework/WPF:
+
+```powershell
+powershell.exe -NoProfile -STA -File .\vismascriptWPF.ps1
+# Annan installationskatalog eller fler händelser:
+powershell.exe -NoProfile -STA -File .\vismascriptWPF.ps1 -VismaPath C:\Visma -MaxEvents 1000
+```
+
+Fönstret visar lokalt installerade Visma-produkter, Visma-relaterade tjänster
+och de senaste händelserna från Windows-loggarna Application eller System.
+BIGRAM är ett valfritt textfilter för tjänsternas namn; det påverkar inte
+produktlistan eller händelseloggarna. Sökning och nivå-/statusfilter gäller
+endast inlästa rader. Standardgränsen är 500 händelser (högst 10000).
+Använd Refresh/F5 för att läsa om, Export CSV för synliga rader och Copy details
+för markerad rad. Dark theme/Light theme växlar tema för den aktuella sessionen.
+Datainsamlingen körs i bakgrunden så att fönstret förblir tillgängligt.
+
+Open backup folder öppnar `Install\Backup` under vald Visma-katalog utan att
+skapa eller ändra filer. Open upgrade tools startar, efter bekräftelse och UAC,
+det befintliga `CygateScript.ps1` i ett separat administratörsfönster om filen
+ligger bredvid det nya skriptet. Uppgradering, backup, SQL och övriga befintliga
+arbetsflöden är inte porterade till WPF; deras behörighetskrav gäller fortfarande.
+Diagnostikfönstret kräver normalt inte administratörsrättigheter, men lokala
+behörigheter kan begränsa åtkomst till inventering och loggar.
+Exporter och kopierade detaljer kan innehålla kundspecifik information och ska
+hanteras därefter.
+
+Fokuserade kontroller av PowerShell-syntax, XAML-struktur och datalogik körs med
+`powershell.exe -NoProfile -File .\tests\vismascriptWPF.Tests.ps1` utan externa moduler.
+De ersätter inte en visuell kontroll av WPF-fönstret på Windows.
+
 ![DarkMode/LightMode.](https://github.com/DambergC/VismaScript/blob/main/ReadMEPictures/darklight.png)
 
 
