@@ -1,20 +1,24 @@
 # CygateScript.ps1
 
-## CygateScript WPF
+## CygateScript WPF - kompletta supportfunktioner
 
-`CygateScriptWPF.ps1` är den kompletta CygateScript-distributionen med alla
-befintliga funktioner för backup, inventering, SQL, uppgradering, städning,
-tjänster och omstart. Filen ersätter den tidigare `vismascriptWPF.ps1`.
+`CygateScriptWPF.ps1` är en fullständig WPF-utgåva av supportarbetsytan.
+Den innehåller inventering av produkter och tjänster, Windows-händelser,
+filbackup, IIS-inventering, SQL-verktyg, rengöring, snabbverktyg,
+stoppa/starta-tjänster och information om CygateScript.
 
-Starta på Windows med Windows PowerShell 5.1 (64-bit):
+Starta på Windows med Windows PowerShell 5.1 (64-bit) och WPF:
 
 ```powershell
 powershell.exe -NoProfile -STA -File .\CygateScriptWPF.ps1
+powershell.exe -NoProfile -STA -File .\CygateScriptWPF.ps1 -VismaPath C:\Visma -MaxEvents 1000
 ```
 
-Skriptet kräver samma administratörsbehörigheter och förutsättningar som
-`CygateScript.ps1`. Hantera exporterade filer och kunddata enligt organisationens
-riktlinjer.
+Fönstret har samma sökning, nivåfilter, CSV-export, urklippskopiering,
+dark/light-theme och bakgrundsläsning som tidigare WPF-stöd. Operativa
+arbeten som kräver nedladdning eller förändring av systemet använder
+skriptets egna kontroller och kan även starta befintliga CygateScript.ps1
+som administratör när den behövs.
 
 ![DarkMode/LightMode.](https://github.com/DambergC/VismaScript/blob/main/ReadMEPictures/darklight.png)
 
