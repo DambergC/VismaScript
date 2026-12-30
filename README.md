@@ -15,10 +15,15 @@ powershell.exe -NoProfile -STA -File .\CygateScriptWPF.ps1 -VismaPath C:\Visma -
 ```
 
 Fönstret har samma sökning, nivåfilter, CSV-export, urklippskopiering,
-dark/light-theme och bakgrundsläsning som tidigare WPF-stöd. Operativa
-arbeten som kräver nedladdning eller förändring av systemet använder
-skriptets egna kontroller och kan även starta befintliga CygateScript.ps1
-som administratör när den behövs.
+dark/light-theme och bakgrundsläsning som tidigare WPF-stöd. Det använder
+ett EventLogExpert-inspirerat gränssnitt med verktygsrad, navigation, tabell,
+detaljpanel och statusrad.
+
+Run backup kör RoboCopy av `wwwroot` och `Programs` till en tidsmärkt
+FileBackup-katalog. SQL tools kopierar ett granskningsklart SQL-fragment,
+Stop/Start kontrollerar och ändrar status på upptäckta Visma-relaterade
+tjänster efter bekräftelse. Befintliga särskilt genererade CygateScript-
+arbetsflöden kan fortfarande öppnas som administratör när det behövs.
 
 ![DarkMode/LightMode.](https://github.com/DambergC/VismaScript/blob/main/ReadMEPictures/darklight.png)
 

@@ -28,6 +28,10 @@ $namespaces = New-Object System.Xml.XmlNamespaceManager $markup.NameTable
 $namespaces.AddNamespace('x', 'http://schemas.microsoft.com/winfx/2006/xaml')
 $names = @($markup.SelectNodes('//*[@x:Name]', $namespaces) | ForEach-Object { $_.GetAttribute('x:Name') })
 Assert-True ($names.Count -eq @($names | Select-Object -Unique).Count) 'XAML control names must be unique.'
+$navigationTags = @($markup.SelectNodes('//*[@Tag]', $namespaces) | ForEach-Object { $_.GetAttribute('Tag') })
+foreach ($feature in @('File backup', 'Inventory', 'SQL Tools', 'Clean Up', 'Quick Fix Tools', 'Stop & Start', 'About')) {
+    Assert-True ($feature -in $navigationTags) "Missing Cygate feature in navigation: $feature"
+}
 $controlReferences = [regex]::Matches($ast.Extent.Text, '\$script:Controls\.(\w+)') | ForEach-Object { $_.Groups[1].Value }
 foreach ($name in $controlReferences) {
     Assert-True ($name -in $names) "Missing XAML control: $name"

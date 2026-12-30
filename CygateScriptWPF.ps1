@@ -291,7 +291,13 @@ $script:Query = {
                 <Button x:Name="ExportButton" Content="_Export CSV" ToolTip="Export all currently filtered rows"/>
                 <Button x:Name="CopyButton" Content="_Copy details"/>
                 <Separator Margin="4,0,12,0"/>
-                <Button x:Name="LegacyButton" Content="Open legacy _tools" ToolTip="Start CygateScript.ps1 for workflows that require its native form"/>
+                <Button x:Name="BackupButton" Content="Run _backup" ToolTip="Back up Visma wwwroot and programs with RoboCopy"/>
+                <Button x:Name="SqlButton" Content="_SQL tools" ToolTip="Create or copy common Cygate SQL queries"/>
+                <Button x:Name="StopButton" Content="_Stop services" ToolTip="Stop discovered Visma services"/>
+                <Button x:Name="StartButton" Content="St_art services" ToolTip="Start discovered Visma services"/>
+                <Button x:Name="CleanupButton" Content="_Clean Up" ToolTip="Review Visma cleanup candidates"/>
+                <Separator Margin="4,0,12,0"/>
+                <Button x:Name="LegacyButton" Content="Open legacy _tools" ToolTip="Start CygateScript.ps1 for native workflows"/>
                 <Button x:Name="ThemeButton" Content="_Dark theme"/>
             </StackPanel>
         </Border>
@@ -442,7 +448,7 @@ function Update-RecordFilter {
 
 function Set-QueryBusy {
     param ([bool]$Busy)
-    foreach ($name in @('RefreshButton', 'Navigation', 'BigramBox')) {
+    foreach ($name in @('RefreshButton', 'Navigation', 'BigramBox', 'BackupButton', 'SqlButton', 'StopButton', 'StartButton', 'CleanupButton')) {
         $script:Controls[$name].IsEnabled = -not $Busy
     }
     $script:Controls.LogBox.IsEnabled = -not $Busy -and $script:Controls.Navigation.SelectedItem.Tag -eq 'Events'
@@ -561,6 +567,79 @@ $script:Controls.FolderButton.Add_Click({
         Invoke-Item -LiteralPath $path
     }
     catch { Show-UiError $_.Exception.Message }
+})
+$script:Controls.BackupButton.Add_Click({
+    $answer = [Windows.MessageBox]::Show($script:Window,
+        "Run a RoboCopy backup of wwwroot and programs under $VismaPath?",
+        'Run file backup', 'YesNo', 'Warning')
+    if ($answer -ne 'Yes') { return }
+    try {
+        $backupRoot = Join-Path $VismaPath 'Install\Backup'
+        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+        $destination = Join-Path $backupRoot "FileBackup-$stamp"
+        foreach ($folder in @('wwwroot', 'Programs')) {
+            $source = Join-Path $VismaPath $folder
+            if (-not (Test-Path -LiteralPath $source -PathType Container)) { continue }
+            New-Item -ItemType Directory -Force -Path $destination | Out-Null
+            & robocopy.exe $source (Join-Path $destination $folder) /E /R:2 /W:2 /XD '*log*' /XF '*.log'
+            if ($LASTEXITCODE -gt 7) { throw "RoboCopy failed with exit code $LASTEXITCODE." }
+        }
+        $script:Controls.StatusText.Text = "Backup created: $destination"
+    }
+    catch { Show-UiError $_.Exception.Message }
+})
+$script:Controls.SqlButton.Add_Click({
+    $sql = @"
+-- CygateScriptWPF quick SQL workflow
+-- Review database names and account names before execution.
+SELECT DB_NAME() AS DatabaseName, @@VERSION AS SQLVersion;
+-- DB upgrade scripts are available from CygateScript.ps1 SQL Tools.
+"@
+    try {
+        [Windows.Clipboard]::SetText($sql)
+        $script:Controls.StatusText.Text = 'SQL template copied to clipboard'
+    }
+    catch { Show-UiError $_.Exception.Message }
+})
+$script:Controls.StopButton.Add_Click({
+    $answer = [Windows.MessageBox]::Show($script:Window,
+        'Stop all discovered Visma, Personec P, Neptune, PBS, RSPFlex and Ciceron services?',
+        'Stop Visma services', 'YesNo', 'Warning')
+    if ($answer -eq 'Yes') {
+        try {
+            $services = Get-CimInstance Win32_Service | Where-Object {
+                $_.Name -match 'Visma|Personec|Neptune|PBS|RSPFlex|Ciceron'
+            }
+            foreach ($service in $services) {
+                Stop-Service -Name $service.Name -Force -ErrorAction Stop
+            }
+            $script:Controls.StatusText.Text = "Stopped $(@($services).Count) Visma services"
+            Start-RecordQuery
+        }
+        catch { Show-UiError $_.Exception.Message }
+    }
+})
+$script:Controls.StartButton.Add_Click({
+    try {
+        $services = Get-CimInstance Win32_Service | Where-Object {
+            $_.Name -match 'Visma|Personec|Neptune|PBS|RSPFlex|Ciceron'
+        }
+        foreach ($service in $services) {
+            Start-Service -Name $service.Name -ErrorAction Stop
+        }
+        $script:Controls.StatusText.Text = "Started $(@($services).Count) Visma services"
+        Start-RecordQuery
+    }
+    catch { Show-UiError $_.Exception.Message }
+})
+$script:Controls.CleanupButton.Add_Click({
+    foreach ($item in $script:Controls.Navigation.Items) {
+        if ([string]$item.Tag -eq 'Clean Up') {
+            $script:Controls.Navigation.SelectedItem = $item
+            break
+        }
+    }
+    $script:Controls.StatusText.Text = 'Cleanup candidates loaded; no files or registry entries were changed'
 })
 $script:Controls.LegacyButton.Add_Click({
     try {
